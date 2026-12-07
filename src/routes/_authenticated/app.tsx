@@ -33,11 +33,11 @@ export function AppDashboard() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="glass sticky top-0 z-50 border-b border-border">
+    <div className="flex min-h-screen flex-col bg-paper">
+      <header className="glass-sky sticky top-0 z-50 border-b border-white/15">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5">
-          <BrandMark />
-          <Button variant="glass" size="sm" onClick={handleSignOut}>
+          <BrandMark light />
+          <Button variant="outlineLight" size="sm" onClick={handleSignOut}>
             <LogOut />
             Sign out / 登出
           </Button>
@@ -46,12 +46,12 @@ export function AppDashboard() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <p className="text-sm font-medium text-primary-glow">儀表板 / Dashboard</p>
-          <h1 className="mt-2 break-all text-3xl font-semibold tracking-tight sm:text-4xl">Hi {user.email}</h1>
+          <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-primary">儀表板 / Dashboard</p>
+          <h1 className="mt-2 break-all text-3xl font-extrabold tracking-tight text-primary-deep sm:text-4xl">Hi {user.email}</h1>
         </div>
 
-        <section className="mt-10 animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-dashed border-primary/30 bg-gradient-card p-8 shadow-card delay-150 duration-700 fill-mode-both sm:p-12">
-          <span className="grid size-12 place-items-center rounded-xl bg-accent text-primary-glow ring-1 ring-primary/30">
+        <section className="paper-fold mt-10 animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-dashed border-primary/30 bg-gradient-card p-8 shadow-card delay-150 duration-700 fill-mode-both sm:p-12">
+          <span className="grid size-12 place-items-center rounded-xl bg-gradient-primary text-white shadow-glow">
             <Radar className="size-6" />
           </span>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed">

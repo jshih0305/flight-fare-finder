@@ -5,8 +5,8 @@ import { FadeIn } from "@/components/FadeIn";
 import { FeatureCard } from "@/components/FeatureCard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SkyBackdrop } from "@/components/SkyBackdrop";
 import { Button } from "@/components/ui/button";
-import heroImage from "@/assets/hero-routes.jpg";
 import { usePageMeta, type MetaTag } from "@/lib/page-meta";
 
 const pageMeta: MetaTag[] = [
@@ -53,39 +53,31 @@ export function Index() {
 
       <main className="flex-1">
         <section className="relative flex min-h-[92vh] items-center overflow-hidden pt-16">
-          <img
-            src={heroImage}
-            alt="Glowing flight routes from Taipei to Tokyo and Seoul at night"
-            width={1920}
-            height={1088}
-            className="absolute inset-0 h-full w-full object-cover object-[70%_center]"
-          />
-          <div className="absolute inset-0 bg-hero-fade" />
-          <div className="absolute inset-0 bg-bottom-fade" />
+          <SkyBackdrop />
 
-          <div className="relative mx-auto w-full max-w-6xl px-5 py-20">
+          <div className="relative mx-auto w-full max-w-6xl px-5 pb-40 pt-16 text-white">
             <div className="max-w-2xl animate-in fade-in slide-in-from-bottom-6 duration-1000">
-              <p className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-accent/60 px-3 py-1 text-xs font-medium text-primary-glow backdrop-blur">
-                <span className="size-1.5 rounded-full bg-primary-glow" />
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
+                <span className="size-1.5 rounded-full bg-white" />
                 台北出發 · TPE → NRT / ICN
               </p>
-              <h1 className="mt-6 text-5xl font-bold leading-[1.05] tracking-tight text-gradient sm:text-6xl lg:text-7xl">
+              <h1 className="mt-6 font-display text-5xl font-extrabold uppercase leading-[1.02] tracking-tight drop-shadow-[0_4px_18px_rgba(10,40,110,0.35)] sm:text-6xl lg:text-7xl">
                 Flight Price Notifier
               </h1>
-              <p className="mt-6 text-2xl font-semibold leading-snug sm:text-3xl">
+              <p className="mt-6 text-2xl font-bold leading-snug sm:text-3xl">
                 設定航線與目標價，機票降價就通知你
               </p>
-              <p className="mt-3 text-lg text-muted-foreground">
+              <p className="mt-3 text-lg italic text-white/85">
                 Set a route and a target price — we email you when the fare drops.
               </p>
               <div className="mt-10 flex flex-wrap gap-3">
-                <Button asChild variant="hero" size="xl">
+                <Button asChild variant="paper" size="xl">
                   <Link to="/signup">
                     免費開始 / Get started
                     <ArrowRight />
                   </Link>
                 </Button>
-                <Button asChild variant="glass" size="xl">
+                <Button asChild variant="outlineLight" size="xl">
                   <a href="#features">了解功能 / Learn more</a>
                 </Button>
               </div>
@@ -93,10 +85,10 @@ export function Index() {
           </div>
         </section>
 
-        <section id="features" className="mx-auto max-w-6xl scroll-mt-20 px-5 py-24">
+        <section id="features" className="relative mx-auto max-w-6xl scroll-mt-20 px-5 pb-24 pt-10">
           <FadeIn className="max-w-2xl">
-            <p className="text-sm font-medium text-primary-glow">為預算旅人設計 · Built for budget travelers</p>
-            <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+            <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-primary">為預算旅人設計 · Built for budget travelers</p>
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-primary-deep sm:text-4xl">
               不在乎哪天飛，只在乎票價在預算內
             </h2>
             <p className="mt-3 text-muted-foreground">

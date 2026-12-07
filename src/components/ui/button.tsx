@@ -16,9 +16,13 @@ const buttonVariants = cva(
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-gradient-primary text-primary-foreground shadow-glow hover:brightness-110 hover:-translate-y-px transition-all",
+        hero: "rounded-full bg-gradient-primary font-semibold text-primary-foreground shadow-glow hover:brightness-110 hover:-translate-y-px transition-all",
         glass:
-          "border border-border bg-secondary/40 text-foreground backdrop-blur hover:bg-secondary/70 hover:border-primary/40",
+          "rounded-full border border-border bg-white/80 font-semibold text-primary backdrop-blur hover:bg-white hover:border-primary/40",
+        paper:
+          "rounded-full bg-white font-semibold text-primary shadow-[0_12px_28px_-12px_rgba(10,40,110,0.55)] hover:-translate-y-px hover:shadow-[0_16px_32px_-12px_rgba(10,40,110,0.6)] transition-all",
+        outlineLight:
+          "rounded-full border border-white/70 bg-white/10 font-semibold text-white backdrop-blur hover:bg-white hover:text-primary transition-all",
       },
       size: {
         default: "h-9 px-4 py-2",

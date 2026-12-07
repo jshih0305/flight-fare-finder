@@ -49,7 +49,7 @@ export function SignUpPage() {
       footer={
         <>
           已經有帳號？{" "}
-          <Link to="/auth" className="font-medium text-primary-glow hover:underline">
+          <Link to="/auth" className="font-medium text-primary hover:underline">
             登入 / Sign in
           </Link>
         </>
@@ -57,7 +57,7 @@ export function SignUpPage() {
     >
       {pendingEmail ? (
         <div className="flex flex-col items-center gap-3 text-center">
-          <MailCheck className="size-10 text-primary-glow" />
+          <MailCheck className="size-10 text-primary" />
           <p className="font-medium">請到信箱確認 / Check your email</p>
           <p className="text-sm text-muted-foreground">確認連結已寄到 {pendingEmail}。</p>
         </div>

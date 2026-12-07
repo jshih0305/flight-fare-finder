@@ -43,7 +43,7 @@ export function SignInPage() {
       footer={
         <>
           還沒有帳號？{" "}
-          <Link to="/signup" className="font-medium text-primary-glow hover:underline">
+          <Link to="/signup" className="font-medium text-primary hover:underline">
             註冊 / Sign up
           </Link>
         </>

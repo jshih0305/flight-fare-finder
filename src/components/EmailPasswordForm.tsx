@@ -40,7 +40,7 @@ export function EmailPasswordForm({
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="h-11"
+          className="h-11 rounded-xl bg-secondary/60"
         />
       </div>
       <div className="space-y-2">
@@ -54,7 +54,7 @@ export function EmailPasswordForm({
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="h-11"
+          className="h-11 rounded-xl bg-secondary/60"
         />
       </div>
       {error && (
