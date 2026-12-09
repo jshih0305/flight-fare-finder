@@ -102,7 +102,7 @@ export function AppDashboard() {
                   無法載入訂閱狀態 / Couldn't load your subscriptions.
                 </p>
               )}
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
+              <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 {PLANS.map((plan) => (
                   <PlanCard
                     key={plan.name}

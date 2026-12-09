@@ -29,10 +29,19 @@ def qurl():
     return _qurl
 
 
-def next_month():
+def month_ahead(n):
     t = time.gmtime()
-    y, m = (t.tm_year + 1, 1) if t.tm_mon == 12 else (t.tm_year, t.tm_mon + 1)
-    return "%04d-%02d" % (y, m)
+    k = t.tm_year * 12 + (t.tm_mon - 1) + n
+    return "%04d-%02d" % (k // 12, k % 12 + 1)
+
+
+def next_month():
+    return month_ahead(1)
+
+
+# Long-haul routes (e.g. TPE-LON) often have no cached fares for next month,
+# so fall back to the following months before giving up.
+FALLBACK_MONTHS = int(os.environ.get("FALLBACK_MONTHS", "2"))
 
 
 def fetch_cheapest(origin, destination, month, tok, currency):
@@ -62,9 +71,13 @@ def fetch_cheapest(origin, destination, month, tok, currency):
 def handler(event, context):
     origin, destination = event["origin"], event["destination"]
     route = event.get("route") or origin + "-" + destination
-    month = event.get("month") or next_month()
     tok = token()
-    tw = fetch_cheapest(origin, destination, month, tok, "twd")
+    months = [event["month"]] if event.get("month") else [month_ahead(i) for i in range(1, 2 + FALLBACK_MONTHS)]
+    tw = None
+    for month in months:
+        tw = fetch_cheapest(origin, destination, month, tok, "twd")
+        if tw:
+            break
     if not tw:
         print("no TWD fare for", route, month, "(empty/429) - skipping")
         return {"ok": True, "route": route, "matched": 0}

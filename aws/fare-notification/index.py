@@ -4,7 +4,7 @@ import boto3
 from boto3.dynamodb.conditions import Key
 
 UA = "Mozilla/5.0 (compatible; flight-notifier/1.0)"
-CITY = {"TPE": "台北", "TYO": "東京", "SEL": "首爾"}
+CITY = {"TPE": "台北", "TYO": "東京", "SEL": "首爾", "LON": "倫敦"}
 FLOOR_H = float(os.environ.get("NOTIFY_FLOOR_HOURS", "24"))
 REALERT_PCT = float(os.environ.get("REALERT_PCT", "20"))
 REALERT_ABS = float(os.environ.get("REALERT_ABS_TWD", "2000"))

@@ -31,3 +31,12 @@ describe("PlanCard", () => {
     expect(screen.getByRole("button", { name: /更新目標價/ })).toBeTruthy();
   });
 });
+
+describe("PLANS", () => {
+  it("offers Taipei → London as a plan", () => {
+    const london = PLANS.find((p) => p.name === "london");
+    expect(london?.route).toBe("TPE-LON");
+    render(<PlanCard plan={london!} onSubmit={vi.fn()} />);
+    expect(screen.getByText("台北 ✈ 倫敦")).toBeTruthy();
+  });
+});

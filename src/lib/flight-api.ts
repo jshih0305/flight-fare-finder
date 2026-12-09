@@ -6,7 +6,7 @@ export const FLIGHT_API_URL: string =
   (import.meta.env["VITE_FLIGHT_API_URL"] as string | undefined) ??
   "https://fnldwopn73.execute-api.us-east-1.amazonaws.com";
 
-export type PlanName = "tokyo" | "seoul";
+export type PlanName = "tokyo" | "seoul" | "london";
 
 export interface Plan {
   name: PlanName;
@@ -37,6 +37,15 @@ export const PLANS: Plan[] = [
     destination: "SEL",
     route: "TPE-SEL",
     hintTwd: 7150,
+  },
+  {
+    name: "london",
+    label: "台北 ✈ 倫敦",
+    labelEn: "Taipei → London",
+    origin: "TPE",
+    destination: "LON",
+    route: "TPE-LON",
+    hintTwd: 31072,
   },
 ];
 

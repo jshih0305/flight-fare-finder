@@ -14,3 +14,6 @@ The deployed function is the source of truth; these copies are kept for referenc
 Data: DynamoDB `subscriptions` (PK `email`, SK `route`) and `notification_history` (PK `pk` = `email#route`, SK `sent_at`).
 Routes config: `s3://flight-config-<account>/flight-routes.json`. Secrets: `flight/travelpayouts`, `flight/resend` in Secrets Manager.
 No payment guard in M1: every subscription row is eligible for alerts.
+
+Routes (`flight-routes.json`): `tokyo` TPE-TYO, `seoul` TPE-SEL, `london` TPE-LON. To add a route, update the S3 config, `PLANS` in `save-subscription`, `CITY` in `fare-notification`, and `PLANS` in `src/lib/flight-api.ts`.
+The parser checks next month first and falls back up to `FALLBACK_MONTHS` (default 2) later months when Travelpayouts has no cached fares (common for long-haul routes like London).
