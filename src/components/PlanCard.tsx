@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { BellRing, CheckCircle2, Loader2, Plane } from "lucide-react";
+import { BellRing, CheckCircle2, Loader2, Plane, TrendingDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,6 +70,17 @@ export function PlanCard({
         {plan.labelEn} · {plan.route}
       </p>
 
+      <div
+        className="mt-5 rounded-xl border border-primary/15 bg-primary/5 px-4 py-3"
+        data-testid={`cheapest-${plan.name}`}
+      >
+        <p className="flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
+          <TrendingDown className="size-4 shrink-0 text-primary" />
+          近期參考最低價 / Recent cheapest
+        </p>
+        <p className="mt-1 text-xl font-extrabold text-primary-deep">≈ {twd(plan.hintTwd)}</p>
+      </div>
+
       {subscribed && !editing ? (
         <div className="mt-6 flex flex-1 flex-col">
           <p className="text-sm text-muted-foreground">目前目標價 / Current target</p>
@@ -105,9 +116,6 @@ export function PlanCard({
               required
             />
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            近期最低價約 {twd(plan.hintTwd)} / Recent cheapest ≈ {twd(plan.hintTwd)}
-          </p>
           {error && (
             <p role="alert" className="mt-2 text-sm font-medium text-destructive">
               {error}
