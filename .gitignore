@@ -24,3 +24,5 @@ dist
 
 # Vercel
 .vercel
+
+__pycache__/

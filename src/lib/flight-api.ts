@@ -49,6 +49,12 @@ export const PLANS: Plan[] = [
   },
 ];
 
+/** Monthly ECPay subscription price per route (display only; the backend reads it from the flight/ecpay secret). */
+export const MONTHLY_PRICE_TWD = 300;
+
+/** Set by the ECPay callbacks / cancel Lambda. Rows from before M2 have no status (treated as unpaid). */
+export type SubscriptionStatus = "pending_payment" | "active" | "cancelled" | "expired";
+
 export interface Subscription {
   email: string;
   route: string;
@@ -57,8 +63,18 @@ export interface Subscription {
   destination: string;
   target_price: number;
   currency: "TWD";
+  subscription_status?: SubscriptionStatus;
+  /** Paid-through time (UTC ISO). Cancelled rows keep alerting until then. */
+  current_period_end?: string;
+  current_period_end_date?: string;
   created_at?: string;
   updated_at?: string;
+}
+
+/** Effective status for the UI: legacy rows without a status need payment. */
+export function statusOf(sub?: Subscription): SubscriptionStatus | "none" {
+  if (!sub) return "none";
+  return sub.subscription_status ?? "pending_payment";
 }
 
 async function parse<T>(res: Response): Promise<T> {
@@ -92,12 +108,43 @@ export async function listSubscriptions(email: string): Promise<Subscription[]> 
   return data.subscriptions ?? [];
 }
 
+export type SaveResult =
+  { kind: "checkout"; html: string } | { kind: "saved"; subscription: Subscription };
+
+/**
+ * POST /subscribe. Unpaid rows get an ECPay checkout page (text/html auto-submit form);
+ * paid or cancelled-in-grace rows are updated in place (application/json).
+ */
 export async function saveSubscription(input: {
   email: string;
   plan_name: PlanName;
   target_price: number;
-}): Promise<Subscription> {
+}): Promise<SaveResult> {
   const res = await fetch(`${FLIGHT_API_URL}/subscribe`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (res.ok && (res.headers.get("content-type") ?? "").includes("text/html")) {
+    return { kind: "checkout", html: await res.text() };
+  }
+  const data = await parse<{ subscription: Subscription }>(res);
+  return { kind: "saved", subscription: data.subscription };
+}
+
+/** Hand the browser to ECPay's cashier (the returned form auto-submits). */
+export function openCheckout(html: string) {
+  document.open();
+  document.write(html);
+  document.close();
+}
+
+/** POST /cancel: stops renewals; alerts continue until current_period_end. */
+export async function cancelSubscription(input: {
+  email: string;
+  route: string;
+}): Promise<Subscription> {
+  const res = await fetch(`${FLIGHT_API_URL}/cancel`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(input),

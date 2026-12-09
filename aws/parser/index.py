@@ -109,8 +109,26 @@ def handler(event, context):
             break
         kw["ExclusiveStartKey"] = page["LastEvaluatedKey"]
 
-    matched = 0
+    # M2 paywall gate (grace-aware): serve `active`, and `cancelled` until current_period_end;
+    # lazily retire grace-lapsed cancelled rows to `expired`. pending_payment / expired / legacy rows are skipped.
+    now_s = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    matched, served = 0, 0
     for it in items:
+        st, cpe = it.get("subscription_status"), str(it.get("current_period_end") or "")
+        if st == "cancelled" and cpe < now_s:
+            try:
+                _ddb.update_item(Key={"email": it["email"], "route": route},
+                                 UpdateExpression="SET subscription_status=:x, expired_at=:n, updated_at=:n",
+                                 ConditionExpression="subscription_status = :c",
+                                 ExpressionAttributeValues={":x": "expired", ":n": now_s, ":c": "cancelled"})
+            except Exception as e:
+                print("expire failed", repr(e))
+            print("gate: cancelled grace ended", cpe, "-> expired")
+            continue
+        if not (st == "active" or (st == "cancelled" and cpe >= now_s)):
+            print("gate: skip status", st)
+            continue
+        served += 1
         tp = it.get("target_price")
         if tp is None or Decimal(tp) < Decimal(str(tw["price"])):
             continue
@@ -121,6 +139,8 @@ def handler(event, context):
             body["cheapest_usd"] = {"price": us["price"], "currency": "USD", "airline": us["airline"],
                                     "depart_date": us["depart_date"], "return_date": us["return_date"]}
         _sqs.send_message(QueueUrl=qurl(), MessageBody=json.dumps(body))
+        print("gate: enqueue", st, "target", int(tp))
         matched += 1
-    print(route, "subscribers", len(items), "matched", matched)
-    return {"ok": True, "route": route, "cheapest_twd": tw["price"], "subscribers": len(items), "matched": matched}
+    print(route, "subscribers", len(items), "paid", served, "matched", matched)
+    return {"ok": True, "route": route, "cheapest_twd": tw["price"], "subscribers": len(items), "paid": served,
+            "matched": matched}
