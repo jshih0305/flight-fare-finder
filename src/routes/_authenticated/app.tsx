@@ -1,10 +1,18 @@
 import { useNavigate } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { LogOut, Radar } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, LogOut } from "lucide-react";
 
 import { BrandMark } from "@/components/BrandMark";
+import { PlanCard } from "@/components/PlanCard";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  listSubscriptions,
+  PLANS,
+  saveSubscription,
+  type PlanName,
+  type Subscription,
+} from "@/lib/flight-api";
 import { usePageMeta, type MetaTag } from "@/lib/page-meta";
 
 import { useAuthenticatedUser } from "./route";
@@ -24,6 +32,27 @@ export function AppDashboard() {
   const user = useAuthenticatedUser();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const email = user.email ?? "";
+  const subsKey = ["subscriptions", email];
+
+  const subsQuery = useQuery({
+    queryKey: subsKey,
+    queryFn: () => listSubscriptions(email),
+    enabled: Boolean(email),
+  });
+
+  const saveMutation = useMutation({
+    mutationFn: (input: { plan_name: PlanName; target_price: number }) =>
+      saveSubscription({ email, ...input }),
+    onSuccess: (saved) => {
+      queryClient.setQueryData<Subscription[]>(subsKey, (prev = []) => [
+        ...prev.filter((s) => s.route !== saved.route),
+        saved,
+      ]);
+    },
+  });
+
+  const byRoute = new Map((subsQuery.data ?? []).map((s) => [s.route, s]));
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -46,20 +75,47 @@ export function AppDashboard() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-14">
         <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
-          <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-primary">儀表板 / Dashboard</p>
-          <h1 className="mt-2 break-all text-3xl font-extrabold tracking-tight text-primary-deep sm:text-4xl">Hi {user.email}</h1>
+          <p className="font-display text-sm font-bold uppercase tracking-[0.18em] text-primary">
+            儀表板 / Dashboard
+          </p>
+          <h1 className="mt-2 break-all text-3xl font-extrabold tracking-tight text-primary-deep sm:text-4xl">
+            Hi {user.email}
+          </h1>
         </div>
 
-        <section className="paper-fold mt-10 animate-in fade-in slide-in-from-bottom-4 rounded-2xl border border-dashed border-primary/30 bg-gradient-card p-8 shadow-card delay-150 duration-700 fill-mode-both sm:p-12">
-          <span className="grid size-12 place-items-center rounded-xl bg-gradient-primary text-white shadow-glow">
-            <Radar className="size-6" />
-          </span>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed">
-            你的航線追蹤儀表板即將上線 — 下一個里程碑會加上訂閱航線的功能。
+        <section className="mt-10 animate-in fade-in slide-in-from-bottom-4 delay-150 duration-700 fill-mode-both">
+          <h2 className="text-xl font-bold tracking-tight text-primary-deep">
+            選擇航線 / Pick a route
+          </h2>
+          <p className="mt-1 max-w-2xl text-muted-foreground">
+            設定台幣目標價，我們每 30 分鐘查一次最低票價，達標就寄 email 給你。 Set a TWD target —
+            we check fares every 30 minutes and email you when it's met.
           </p>
-          <p className="mt-2 max-w-2xl text-muted-foreground">
-            Your dashboard is coming soon. Route-subscription will be added in the next milestone.
-          </p>
+          {subsQuery.isLoading ? (
+            <div className="mt-8 flex items-center gap-2 text-muted-foreground">
+              <Loader2 className="size-4 animate-spin" /> 載入中 / Loading…
+            </div>
+          ) : (
+            <>
+              {subsQuery.isError && (
+                <p role="alert" className="mt-4 text-sm font-medium text-destructive">
+                  無法載入訂閱狀態 / Couldn't load your subscriptions.
+                </p>
+              )}
+              <div className="mt-8 grid gap-6 md:grid-cols-2">
+                {PLANS.map((plan) => (
+                  <PlanCard
+                    key={plan.name}
+                    plan={plan}
+                    subscription={byRoute.get(plan.route)}
+                    onSubmit={async (target_price) => {
+                      await saveMutation.mutateAsync({ plan_name: plan.name, target_price });
+                    }}
+                  />
+                ))}
+              </div>
+            </>
+          )}
         </section>
       </main>
     </div>
