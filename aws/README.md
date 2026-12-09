@@ -7,11 +7,12 @@ The deployed function is the source of truth; these copies are kept for referenc
 |---|---|---|
 | `save-subscription` | `flight-save-subscription` | `POST /subscribe` on HTTP API `flight-api` |
 | `list-subscriptions` | `flight-list-subscriptions` | `GET /subscriptions?email=` on `flight-api` |
+| `list-fares` | `flight-list-fares` | `GET /fares` on `flight-api` (latest cheapest fare per route, for the dashboard) |
 | `parser-wrapper` | `flight-parser-wrapper` | EventBridge rule `flight-price-check`, `rate(30 minutes)` |
 | `parser` | `flight-parser` | async invoke from the wrapper, one route per call |
 | `fare-notification` | `flight-fare-notification` | SQS `flight-fare-queue` (batch size 1) |
 
-Data: DynamoDB `subscriptions` (PK `email`, SK `route`) and `notification_history` (PK `pk` = `email#route`, SK `sent_at`).
+Data: DynamoDB `subscriptions` (PK `email`, SK `route`), `notification_history` (PK `pk` = `email#route`, SK `sent_at`) and `route_fares` (PK `route`; the parser overwrites each route's latest cheapest fare on every 30-minute check).
 Routes config: `s3://flight-config-<account>/flight-routes.json`. Secrets: `flight/travelpayouts`, `flight/resend` in Secrets Manager.
 No payment guard in M1: every subscription row is eligible for alerts.
 

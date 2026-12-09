@@ -7,6 +7,7 @@ UA = "Mozilla/5.0 (compatible; flight-notifier/1.0)"
 _sm = boto3.client("secretsmanager")
 _sqs = boto3.client("sqs")
 _ddb = boto3.resource("dynamodb").Table("subscriptions")
+_fares = boto3.resource("dynamodb").Table("route_fares")
 _token = None
 _qurl = None
 
@@ -68,6 +69,21 @@ def fetch_cheapest(origin, destination, month, tok, currency):
             "depart_date": best.get("departure_at"), "return_date": best.get("return_at")}
 
 
+def save_latest_fare(route, month, tw, us):
+    """Keep the latest cheapest fare per route so the dashboard can show it. Never blocks alerts."""
+    item = {"route": route, "month": month, "price_twd": Decimal(str(tw["price"])),
+            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    for k in ("airline", "depart_date", "return_date"):
+        if tw.get(k):
+            item[k] = tw[k]
+    if us:
+        item["price_usd"] = Decimal(str(us["price"]))
+    try:
+        _fares.put_item(Item=item)
+    except Exception as e:
+        print("route_fares write failed", repr(e))
+
+
 def handler(event, context):
     origin, destination = event["origin"], event["destination"]
     route = event.get("route") or origin + "-" + destination
@@ -83,6 +99,7 @@ def handler(event, context):
         return {"ok": True, "route": route, "matched": 0}
     us = fetch_cheapest(origin, destination, month, tok, "usd")
     print(route, month, "cheapest", tw["price"], "TWD", tw["airline"], "| USD", us["price"] if us else None)
+    save_latest_fare(route, month, tw, us)
 
     items, kw = [], {"FilterExpression": Attr("route").eq(route)}
     while True:

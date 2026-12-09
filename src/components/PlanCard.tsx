@@ -3,20 +3,38 @@ import { BellRing, CheckCircle2, Loader2, Plane, TrendingDown } from "lucide-rea
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Plan, Subscription } from "@/lib/flight-api";
+import type { Plan, RouteFare, Subscription } from "@/lib/flight-api";
 
 const twd = (n: number) => `NT$${n.toLocaleString("en-US")}`;
+
+function checkedAtLabel(iso?: string) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return null;
+  const t = d.toLocaleString("zh-TW", {
+    month: "numeric",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  });
+  return `更新於 ${t} / Updated ${t}`;
+}
 
 export function PlanCard({
   plan,
   subscription,
+  fare,
   onSubmit,
 }: {
   plan: Plan;
   subscription?: Subscription | undefined;
+  fare?: RouteFare | undefined;
   onSubmit: (targetPrice: number) => Promise<void>;
 }) {
   const subscribed = Boolean(subscription);
+  const cheapest = fare?.price_twd ?? plan.hintTwd;
+  const updated = checkedAtLabel(fare?.checked_at);
   const [editing, setEditing] = useState(!subscribed);
   const [value, setValue] = useState(String(subscription?.target_price ?? ""));
   const [saving, setSaving] = useState(false);
@@ -78,7 +96,10 @@ export function PlanCard({
           <TrendingDown className="size-4 shrink-0 text-primary" />
           近期參考最低價 / Recent cheapest
         </p>
-        <p className="mt-1 text-xl font-extrabold text-primary-deep">≈ {twd(plan.hintTwd)}</p>
+        <p className="mt-1 text-xl font-extrabold text-primary-deep">≈ {twd(cheapest)}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">
+          {updated ?? "每 30 分鐘更新 / Updated every 30 min"}
+        </p>
       </div>
 
       {subscribed && !editing ? (
@@ -109,7 +130,7 @@ export function PlanCard({
               inputMode="numeric"
               min={1}
               step={1}
-              placeholder={String(plan.hintTwd)}
+              placeholder={String(cheapest)}
               value={value}
               onChange={(e) => setValue(e.target.value)}
               className="bg-white"

@@ -15,7 +15,7 @@ export interface Plan {
   origin: string;
   destination: string;
   route: string;
-  /** Recent cheapest fare, shown as a hint for picking a sane budget. */
+  /** Fallback cheapest fare, shown until the live fare from GET /fares loads. */
   hintTwd: number;
 }
 
@@ -68,6 +68,22 @@ async function parse<T>(res: Response): Promise<T> {
     throw new Error(message);
   }
   return data as T;
+}
+
+/** Latest cheapest fare per route, refreshed by the 30-minute price check. */
+export interface RouteFare {
+  route: string;
+  price_twd: number;
+  price_usd?: number;
+  month?: string;
+  airline?: string;
+  checked_at?: string;
+}
+
+export async function listFares(): Promise<RouteFare[]> {
+  const res = await fetch(`${FLIGHT_API_URL}/fares`);
+  const data = await parse<{ fares: RouteFare[] }>(res);
+  return data.fares ?? [];
 }
 
 export async function listSubscriptions(email: string): Promise<Subscription[]> {

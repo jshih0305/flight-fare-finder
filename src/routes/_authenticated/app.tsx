@@ -7,6 +7,7 @@ import { PlanCard } from "@/components/PlanCard";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import {
+  listFares,
   listSubscriptions,
   PLANS,
   saveSubscription,
@@ -40,6 +41,13 @@ export function AppDashboard() {
     queryFn: () => listSubscriptions(email),
     enabled: Boolean(email),
   });
+
+  const faresQuery = useQuery({
+    queryKey: ["fares"],
+    queryFn: listFares,
+    refetchInterval: 5 * 60 * 1000,
+  });
+  const fareByRoute = new Map((faresQuery.data ?? []).map((f) => [f.route, f]));
 
   const saveMutation = useMutation({
     mutationFn: (input: { plan_name: PlanName; target_price: number }) =>
@@ -108,6 +116,7 @@ export function AppDashboard() {
                     key={plan.name}
                     plan={plan}
                     subscription={byRoute.get(plan.route)}
+                    fare={fareByRoute.get(plan.route)}
                     onSubmit={async (target_price) => {
                       await saveMutation.mutateAsync({ plan_name: plan.name, target_price });
                     }}
