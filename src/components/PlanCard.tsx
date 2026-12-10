@@ -75,6 +75,7 @@ export function PlanCard({
   fare,
   onSubmit,
   onCancel,
+  onResubscribe,
 }: {
   plan: Plan;
   subscription?: Subscription | undefined;
@@ -82,6 +83,8 @@ export function PlanCard({
   /** Saves the target. Unpaid plans continue to ECPay checkout. */
   onSubmit: (targetPrice: number) => Promise<void>;
   onCancel?: (() => Promise<void>) | undefined;
+  /** Cancelled plan still in its paid period: new ECPay contract, next period starts at the old end date. */
+  onResubscribe?: ((targetPrice: number) => Promise<void>) | undefined;
 }) {
   const status = statusOf(subscription);
   // Paid (or cancelled but still in the paid period): target edits happen in place.
@@ -182,7 +185,7 @@ export function PlanCard({
             {status === "cancelled" &&
               `已取消，不再扣款。${
                 subscription?.current_period_end_date
-                  ? `${subscription.current_period_end_date} 前仍會通知你。`
+                  ? `${subscription.current_period_end_date} 前仍會通知你。重新訂閱的話，新的一期會從 ${subscription.current_period_end_date} 開始算，不會重複付到同一段時間。`
                   : ""
               }`}
             {status === "pending_payment" &&
@@ -203,6 +206,16 @@ export function PlanCard({
               >
                 {saving ? <Loader2 className="animate-spin" /> : <CreditCard />}
                 {status === "expired" ? "重新訂閱 / Resubscribe" : "完成付款 / Pay"}
+              </Button>
+            )}
+            {status === "cancelled" && onResubscribe && (
+              <Button
+                variant="hero"
+                disabled={saving}
+                onClick={() => run(() => onResubscribe(subscription!.target_price))}
+              >
+                {saving ? <Loader2 className="animate-spin" /> : <CreditCard />}
+                重新訂閱 / Resubscribe
               </Button>
             )}
             <Button variant="glass" disabled={saving} onClick={() => setEditing(true)}>

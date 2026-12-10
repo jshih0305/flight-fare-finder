@@ -46,7 +46,8 @@ def render(msg):
         subj = "🎉 訂閱成功：%s 機票降價通知" % rn
         lines = ["感謝訂閱 Flight Price Notifier！", "",
                  "航線：%s (%s)" % (rn, msg["route"]), "月費：NT$%s（每月自動扣款）" % format(amount(), ","),
-                 "本期有效至：%s" % end, "", "票價達到你的目標價時，我們會寄 email 通知你。",
+                 "本期有效至：%s" % end] + (["（重新訂閱：新的一期接在原到期日之後開始，不會重複收費）"]
+                                            if msg.get("resubscribe") else []) + ["", "票價達到你的目標價時，我們會寄 email 通知你。",
                  "管理訂閱：" + SITE_URL + "/app"]
     else:
         subj = "已取消訂閱：%s 機票降價通知" % rn

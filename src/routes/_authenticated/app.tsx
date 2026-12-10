@@ -70,7 +70,7 @@ export function AppDashboard() {
   const fareByRoute = new Map((faresQuery.data ?? []).map((f) => [f.route, f]));
 
   const saveMutation = useMutation({
-    mutationFn: (input: { plan_name: PlanName; target_price: number }) =>
+    mutationFn: (input: { plan_name: PlanName; target_price: number; resubscribe?: boolean }) =>
       saveSubscription({ email, ...input }),
     onSuccess: (result) => {
       if (result.kind === "checkout") {
@@ -184,6 +184,13 @@ export function AppDashboard() {
                     }}
                     onCancel={async () => {
                       await cancelMutation.mutateAsync(plan.route);
+                    }}
+                    onResubscribe={async (target_price) => {
+                      await saveMutation.mutateAsync({
+                        plan_name: plan.name,
+                        target_price,
+                        resubscribe: true,
+                      });
                     }}
                   />
                 ))}

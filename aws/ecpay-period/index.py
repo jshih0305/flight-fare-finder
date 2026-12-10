@@ -39,6 +39,9 @@ def handler(event, context):
     if not row:
         print("no subscription row for", p.get("MerchantTradeNo"))
         return ec.text("1|OK")
+    if row.get("merchant_trade_no") and row.get("merchant_trade_no") != p.get("MerchantTradeNo"):
+        print("callback for an old order", p.get("MerchantTradeNo"), "(row now on", row.get("merchant_trade_no"), ") - no-op")
+        return ec.text("1|OK")
     key = {"email": row["email"], "route": row["route"]}
     now = ec.now_utc()
     if p.get("RtnCode") == "1":

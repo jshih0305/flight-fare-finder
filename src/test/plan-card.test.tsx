@@ -61,6 +61,21 @@ describe("PlanCard", () => {
     expect(screen.queryByRole("button", { name: /取消訂閱/ })).toBeNull();
     expect(screen.getByRole("button", { name: /更新目標價/ })).toBeTruthy();
   });
+
+  it("lets a cancelled plan resubscribe right away with its current target", async () => {
+    const onResubscribe = vi.fn().mockResolvedValue(undefined);
+    const sub: Subscription = {
+      ...base,
+      subscription_status: "cancelled",
+      current_period_end_date: "2027-01-09",
+    };
+    render(
+      <PlanCard plan={tokyo} subscription={sub} onSubmit={vi.fn()} onResubscribe={onResubscribe} />,
+    );
+    expect(screen.getByText(/新的一期會從 2027-01-09 開始算/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /重新訂閱/ }));
+    await waitFor(() => expect(onResubscribe).toHaveBeenCalledWith(12000));
+  });
 });
 
 describe("PLANS", () => {

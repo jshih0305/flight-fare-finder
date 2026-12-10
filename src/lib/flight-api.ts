@@ -119,6 +119,8 @@ export async function saveSubscription(input: {
   email: string;
   plan_name: PlanName;
   target_price: number;
+  /** Cancelled-but-still-valid plan: start a new ECPay contract; the paid period continues from the old end date. */
+  resubscribe?: boolean;
 }): Promise<SaveResult> {
   const res = await fetch(`${FLIGHT_API_URL}/subscribe`, {
     method: "POST",

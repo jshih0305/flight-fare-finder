@@ -1,5 +1,8 @@
 """POST /subscribe — M2: new/unpaid subscriptions get an ECPay 定期定額 checkout (auto-submit HTML form);
-paid (active) or cancelled-in-grace rows update their target price in place (JSON)."""
+paid (active) or cancelled-in-grace rows update their target price in place (JSON).
+A cancelled-in-grace row sent with {"resubscribe": true} gets a NEW ECPay 定期定額 checkout (a cancelled ECPay
+contract can't be resumed). The row stays `cancelled` (alerts continue) with the new order in `pending_trade_no`
+until ecpay-return activates it; the new paid period then starts at the old current_period_end."""
 import html, json, os, re, secrets, time
 from decimal import Decimal
 import boto3
@@ -99,6 +102,16 @@ def handler(event, context):
 
     row = ddb.get_item(Key={"email": email, "route": route}).get("Item") or {}
     status = row.get("subscription_status")
+    if data.get("resubscribe") is True and in_grace(row, now):
+        # Keep `cancelled` + its period end so alerts never stop; only remember the new order.
+        trade_no = new_trade_no()
+        vals.update({":m": trade_no})
+        ddb.update_item(Key={"email": email, "route": route},
+                        UpdateExpression="SET " + common + ", pending_trade_no=:m",
+                        ExpressionAttributeValues=vals)
+        print("resubscribe checkout", route, trade_no, "grace until", row.get("current_period_end"))
+        return {"statusCode": 200, "headers": {"Content-Type": "text/html; charset=utf-8"},
+                "body": checkout_html(email, route, trade_no)}
     if status == "active" or in_grace(row, now):
         # Already paid: in-place target update, never knock a paid row back to pending_payment.
         new = ddb.update_item(Key={"email": email, "route": route}, UpdateExpression="SET " + common,
